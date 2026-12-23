@@ -1,0 +1,32 @@
+{
+  "tunnel_name": "VPN-FGT-PA-IKEV2",
+  "ike_version": "2",
+  "ike_proposal": "aes256-sha256",
+  "dh_group": "14",
+  "ipsec_proposal": "aes256-sha256",
+  "pfs_group": "14",
+  "tunnel_subnet": "169.255.1.0/30",
+  "fortigate": {
+    "host": "https://10.10.100.2",
+    "api_token_env": "FGT_API_TOKEN",
+    "verify_ssl": false,
+    "wan_interface": "port2",
+    "lan_interface": "port3",
+    "tunnel_ip": "169.255.1.1/30",
+    "peer_ip": "198.51.100.2",
+    "remote_prefixes": ["10.10.200.0/24"],
+    "local_prefixes": ["10.20.100.0/24", "10.20.10.0/24"]
+  },
+  "paloalto": {
+    "host": "https://10.10.100.3",
+    "api_key_env": "PA_API_KEY",
+    "verify_ssl": false,
+    "tunnel_interface": "tunnel.1",
+    "tunnel_ip": "169.255.1.2/30",
+    "peer_ip": "203.0.113.2",
+    "zone_trust": "LAN",
+    "zone_vpn": "VPN",
+    "virtual_router": "default",
+    "remote_prefixes": ["10.20.100.0/24", "10.20.10.0/24"]
+  }
+}
