@@ -32,7 +32,8 @@ def main():
     pa = PaloAltoClient(pa_spec["host"], pa_key, verify_ssl=pa_spec.get("verify_ssl", False))
 
     fgt_plan = fgt.build_vpn_payloads(spec, psk if args.apply else None)
-    pa_plan = pa.build_config_operations(spec)
+    psk = os.environ.get("VPN_PSK")
+    pa_plan = pa.build_config_operations(spec, psk=psk)
 
     print("=== DRY-RUN PREVIEW (no secrets logged) ===")
     print("FortiGate operations:", list(fgt_plan.keys()))
@@ -90,6 +91,16 @@ def main():
     if args.commit_pa:
         status, body = pa.commit()
         print("PA commit: HTTP {0}".format(status))
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(body)
+            job_el = root.find(".//job")
+            job_id = job_el.text if job_el is not None else ""
+        except Exception:
+            job_id = ""
+        if job_id:
+            ok, result, _ = pa.wait_for_job(job_id)
+            print("PA commit job {0}: result={1} ok={2}".format(job_id, result, ok))
 
     return 0
 

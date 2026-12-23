@@ -13,27 +13,35 @@ class FortiGateClient:
 
     def build_vpn_payloads(self, spec, psk):
         fgt = spec["fortigate"]
+        pa = spec["paloalto"]
         name = spec["tunnel_name"]
 
         phase1 = {
             "name": name,
             "interface": fgt["wan_interface"],
-            "ike-version": spec["ike_version"],
+            "ike-version": str(spec["ike_version"]),
             "peertype": "any",
-            "net-device": "enable",
-            "proposal": spec["ike_proposal"].upper(),
+            "net-device": "disable",
+            "proposal": spec["ike_proposal"].lower(),
             "dhgrp": str(spec["dh_group"]),
             "remote-gw": fgt["peer_ip"],
             "psksecret": "<REDACTED_IN_DRY_RUN>" if psk is None else psk,
         }
 
+        src_subnet = fgt["local_prefixes"][0] if fgt.get("local_prefixes") else "0.0.0.0/0"
+        dst_subnet = pa["remote_prefixes"][0] if pa.get("remote_prefixes") else (
+            fgt["remote_prefixes"][0] if fgt.get("remote_prefixes") else "0.0.0.0/0"
+        )
+
         phase2 = {
             "name": "{0}-P2".format(name),
             "phase1name": name,
-            "proposal": spec["ipsec_proposal"].upper(),
+            "proposal": spec["ipsec_proposal"].lower(),
             "pfs": "enable",
             "dhgrp": str(spec["pfs_group"]),
             "auto-negotiate": "enable",
+            "src-subnet": src_subnet,
+            "dst-subnet": dst_subnet,
         }
 
         routes = [

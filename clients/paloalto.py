@@ -1,7 +1,9 @@
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 
 class PaloAltoClient:
@@ -11,10 +13,11 @@ class PaloAltoClient:
         self.timeout = timeout
         self._ctx = ssl._create_unverified_context() if not verify_ssl else ssl.create_default_context()
 
-    def build_config_operations(self, spec):
+    def build_config_operations(self, spec, psk=None):
         pa = spec["paloalto"]
         name = spec["tunnel_name"]
         tunnel_if = pa["tunnel_interface"]
+        psk_val = psk if psk else "CHANGE_ME_PSK"
 
         ike_gw_xpath = (
             "/config/devices/entry[@name='localhost.localdomain']"
@@ -24,8 +27,8 @@ class PaloAltoClient:
             "<protocol><ikev2><ike-crypto-profile>default</ike-crypto-profile></ikev2></protocol>"
             "<peer-address><ip>{0}</ip></peer-address>"
             "<local-address><interface>ethernet1/1</interface></local-address>"
-            "<authentication><pre-shared-key><key>***REDACTED***</key></pre-shared-key></authentication>"
-        ).format(pa["peer_ip"])
+            "<authentication><pre-shared-key><key>{1}</key></pre-shared-key></authentication>"
+        ).format(pa["peer_ip"], psk_val)
 
         ipsec_xpath = (
             "/config/devices/entry[@name='localhost.localdomain']"
@@ -86,3 +89,25 @@ class PaloAltoClient:
                 return resp.status, resp.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as exc:
             return exc.code, exc.read().decode("utf-8", errors="replace")
+
+    def wait_for_job(self, job_id, poll_interval=3, max_wait=180):
+        deadline = time.time() + max_wait
+        while time.time() < deadline:
+            query = urllib.parse.urlencode({
+                "type": "op",
+                "cmd": "<show><jobs><id>{0}</id></jobs></show>".format(job_id),
+                "key": self.api_key,
+            })
+            url = "{0}/api/?{1}".format(self.base_url, query)
+            req = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(req, timeout=self.timeout, context=self._ctx) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            root = ET.fromstring(body)
+            status_el = root.find(".//job/status")
+            result_el = root.find(".//job/result")
+            status = status_el.text if status_el is not None else ""
+            result = result_el.text if result_el is not None else ""
+            if status == "FIN":
+                return result == "OK", result, body
+            time.sleep(poll_interval)
+        return False, "TIMEOUT", ""
