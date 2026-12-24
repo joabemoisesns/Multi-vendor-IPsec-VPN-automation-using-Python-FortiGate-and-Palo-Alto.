@@ -261,7 +261,11 @@ A política gerada utiliza:
 - Serviço: ALL.
 - NAT: desabilitado.
 
-**Justificativa técnica sobre NAT e NAT Traversal (NAT-T):** o laboratório não utiliza NAT na política nem no tráfego do túnel porque os peers IPsec (`198.51.100.2` e `203.0.113.2`) possuem alcançabilidade direta, sem tradução de endereço no caminho. Com isso, não há dependência de NAT-T (UDP/4500) para encapsular ESP durante a negociação e o tráfego do túnel. Caso o cenário seja levado para um ambiente com NAT intermediário, o NAT-T deve ser avaliado e habilitado de forma compatível nos dois gateways.
+**Justificativa técnica sobre NAT e NAT Traversal (NAT-T):** no laboratório, a política de firewall do FortiGate utiliza NAT desabilitado para preservar os endereços originais das redes protegidas durante a comunicação pela VPN. Também é necessário garantir que não exista outra regra de NAT (SNAT ou DNAT) traduzindo indevidamente o tráfego destinado às redes remotas, aplicando a isenção de NAT (NAT exemption) quando necessária.
+
+O NAT-T é um mecanismo diferente: permite encapsular o tráfego ESP em UDP/4500 quando o IKE detecta a presença de NAT entre os gateways IPsec. Sua utilização depende das condições de conectividade entre os peers, e não simplesmente da configuração de NAT na política de firewall.
+
+No cenário de laboratório, os peers possuem endereçamento direto e não há tradução de endereços no caminho entre eles. Portanto, não existe necessidade de NAT-T nesse cenário. Em ambientes com NAT intermediário, o NAT-T deve ser habilitado e negociado de forma compatível entre os fabricantes.
 
 A implementação atual utiliza somente o primeiro prefixo local e o primeiro prefixo remoto para os seletores da Phase 2.
 
