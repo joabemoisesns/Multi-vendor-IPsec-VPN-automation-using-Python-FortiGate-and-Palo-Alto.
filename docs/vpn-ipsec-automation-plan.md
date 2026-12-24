@@ -261,6 +261,8 @@ A política gerada utiliza:
 - Serviço: ALL.
 - NAT: desabilitado.
 
+**Justificativa técnica sobre NAT e NAT Traversal (NAT-T):** o laboratório não utiliza NAT na política nem no tráfego do túnel porque os peers IPsec (`198.51.100.2` e `203.0.113.2`) possuem alcançabilidade direta, sem tradução de endereço no caminho. Com isso, não há dependência de NAT-T (UDP/4500) para encapsular ESP durante a negociação e o tráfego do túnel. Caso o cenário seja levado para um ambiente com NAT intermediário, o NAT-T deve ser avaliado e habilitado de forma compatível nos dois gateways.
+
 A implementação atual utiliza somente o primeiro prefixo local e o primeiro prefixo remoto para os seletores da Phase 2.
 
 As rotas estáticas são preparadas para todos os prefixos remotos informados.
