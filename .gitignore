@@ -3,3 +3,8 @@ __pycache__/
 backups/
 *.bak
 config/vpn_spec.local.json
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example

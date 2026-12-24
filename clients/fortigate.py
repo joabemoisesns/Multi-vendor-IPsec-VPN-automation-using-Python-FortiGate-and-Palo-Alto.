@@ -29,7 +29,7 @@ class FortiGateClient:
         }
 
         src_subnet = fgt["local_prefixes"][0] if fgt.get("local_prefixes") else "0.0.0.0/0"
-        dst_subnet = pa["remote_prefixes"][0] if pa.get("remote_prefixes") else (
+        dst_subnet = fgt["remote_prefixes"][0] if fgt.get("remote_prefixes") else (
             fgt["remote_prefixes"][0] if fgt.get("remote_prefixes") else "0.0.0.0/0"
         )
 

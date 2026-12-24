@@ -32,7 +32,7 @@ def main():
     pa = PaloAltoClient(pa_spec["host"], pa_key, verify_ssl=pa_spec.get("verify_ssl", False))
 
     fgt_plan = fgt.build_vpn_payloads(spec, psk if args.apply else None)
-    psk = os.environ.get("VPN_PSK")
+    psk = os.environ.get("IPSEC_PSK", "")
     pa_plan = pa.build_config_operations(spec, psk=psk)
 
     print("=== DRY-RUN PREVIEW (no secrets logged) ===")

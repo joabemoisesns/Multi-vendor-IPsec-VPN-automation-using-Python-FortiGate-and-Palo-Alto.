@@ -24,7 +24,7 @@ class PaloAltoClient:
             "/network/ike/gateway/entry[@name='{0}']"
         ).format(name)
         ike_gw_xml = (
-            "<protocol><ikev2><ike-crypto-profile>default</ike-crypto-profile></ikev2></protocol>"
+            "<protocol><ikev2><ike-crypto-profile>Phase-1</ike-crypto-profile></ikev2></protocol>"
             "<peer-address><ip>{0}</ip></peer-address>"
             "<local-address><interface>ethernet1/1</interface></local-address>"
             "<authentication><pre-shared-key><key>{1}</key></pre-shared-key></authentication>"
@@ -36,7 +36,7 @@ class PaloAltoClient:
         ).format(name)
         ipsec_xml = (
             "<auto-key><ike-gateway><entry name='{0}'/></ike-gateway>"
-            "<ipsec-crypto-profile>default</ipsec-crypto-profile></auto-key>"
+            "<ipsec-crypto-profile>Phase-2</ipsec-crypto-profile></auto-key>"
             "<tunnel-interface>{1}</tunnel-interface>"
         ).format(name, tunnel_if)
 
